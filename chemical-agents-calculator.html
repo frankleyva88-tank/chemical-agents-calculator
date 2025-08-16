@@ -1,0 +1,302 @@
+import React, { useState, useEffect } from 'react';
+import { AlertTriangle, Plus, Minus } from 'lucide-react';
+
+const ChemicalAgentsCalculator = () => {
+  const [activeTab, setActiveTab] = useState('room-volume');
+  
+  // Room Volume state
+  const [length, setLength] = useState('');
+  const [width, setWidth] = useState('');
+  const [squareFeet, setSquareFeet] = useState('');
+  const [height, setHeight] = useState('');
+  const [cubicSqFt, setCubicSqFt] = useState('');
+  
+  // LCT50 state
+  const [proposedTime, setProposedTime] = useState('');
+  const [grams, setGrams] = useState('');
+  
+  // Munitions state
+  const [munitions5230B, setMunitions5230B] = useState(0);
+  const [munitions40MM, setMunitions40MM] = useState(0);
+  const [gramsSelected, setGramsSelected] = useState(0);
+
+  // Calculate cubic sq ft whenever length, width, or height changes
+  useEffect(() => {
+    if (length && width && height) {
+      const cubic = parseFloat(length) * parseFloat(width) * parseFloat(height);
+      setCubicSqFt(cubic.toFixed(2));
+    }
+  }, [length, width, height]);
+
+  // Calculate cubic sq ft from square feet and height
+  useEffect(() => {
+    if (squareFeet && height && (!length || !width)) {
+      const cubic = parseFloat(squareFeet) * parseFloat(height);
+      setCubicSqFt(cubic.toFixed(2));
+    }
+  }, [squareFeet, height, length, width]);
+
+  // Calculate square feet when length and width are entered
+  useEffect(() => {
+    if (length && width) {
+      const sqFt = parseFloat(length) * parseFloat(width);
+      setSquareFeet(sqFt.toFixed(2));
+    }
+  }, [length, width]);
+
+  // Calculate grams for LCT50 tab
+  useEffect(() => {
+    if (cubicSqFt && proposedTime) {
+      const gramsResult = (parseFloat(cubicSqFt) / parseFloat(proposedTime)) * 0.71;
+      setGrams(gramsResult.toFixed(2));
+    }
+  }, [cubicSqFt, proposedTime]);
+
+  // Calculate grams selected based on munitions
+  useEffect(() => {
+    const total5230B = munitions5230B * 23.5;
+    const total40MM = munitions40MM * 7.6;
+    const totalGrams = total5230B + total40MM;
+    setGramsSelected(totalGrams.toFixed(1));
+  }, [munitions5230B, munitions40MM]);
+
+  const tabs = [
+    { id: 'room-volume', label: 'Room Volume' },
+    { id: 'lct50', label: 'LCT50' },
+    { id: 'munitions', label: 'Munitions' }
+  ];
+
+  const BiohazardIcon = () => (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" className="text-yellow-400">
+      <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9C22.1 9 23 9.9 23 11C23 12.1 22.1 13 21 13C19.9 13 19 12.1 19 11C19 9.9 19.9 9 21 9ZM3 9C4.1 9 5 9.9 5 11C5 12.1 4.1 13 3 13C1.9 13 1 12.1 1 11C1 9.9 1.9 9 3 9ZM15.5 6.5C15.91 6.09 16.58 6.09 16.99 6.5C17.4 6.91 17.4 7.58 16.99 7.99L15.54 9.44C15.13 9.85 14.46 9.85 14.05 9.44C13.64 9.03 13.64 8.36 14.05 7.95L15.5 6.5ZM8.5 6.5L9.95 7.95C10.36 8.36 10.36 9.03 9.95 9.44C9.54 9.85 8.87 9.85 8.46 9.44L7.01 7.99C6.6 7.58 6.6 6.91 7.01 6.5C7.42 6.09 8.09 6.09 8.5 6.5ZM12 13C13.66 13 15 14.34 15 16C15 17.66 13.66 19 12 19C10.34 19 9 17.66 9 16C9 14.34 10.34 13 12 13Z"/>
+    </svg>
+  );
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+      {/* Header */}
+      <div className="bg-black border-b-2 border-green-800 p-4">
+        <div className="flex items-center justify-center">
+          <h1 className="text-3xl font-bold text-white">Chemical Agents</h1>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="bg-black border-b border-green-800">
+        <div className="flex w-full">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 px-6 py-3 font-medium border-r border-green-800 last:border-r-0 transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-green-800 text-white'
+                  : 'bg-black text-green-300 hover:bg-green-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      <div className="p-6">
+        {activeTab === 'room-volume' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-green-300 mb-6">Room Volume Calculator</h2>
+            
+            <div className="grid gap-4">
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Length:</label>
+                <input
+                  type="number"
+                  value={length}
+                  onChange={(e) => setLength(e.target.value)}
+                  className="bg-black border border-green-800 rounded px-3 py-2 text-white w-48"
+                  placeholder="Enter length"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Width:</label>
+                <input
+                  type="number"
+                  value={width}
+                  onChange={(e) => setWidth(e.target.value)}
+                  className="bg-black border border-green-800 rounded px-3 py-2 text-white w-48"
+                  placeholder="Enter width"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Square Feet:</label>
+                <input
+                  type="number"
+                  value={squareFeet}
+                  onChange={(e) => setSquareFeet(e.target.value)}
+                  className="bg-black border border-green-800 rounded px-3 py-2 text-white w-48"
+                  placeholder="Auto-calculated or enter manually"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Height:</label>
+                <input
+                  type="number"
+                  value={height}
+                  onChange={(e) => setHeight(e.target.value)}
+                  className="bg-black border border-green-800 rounded px-3 py-2 text-white w-48"
+                  placeholder="Enter height"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-green-900 p-4 rounded border border-green-800">
+                <label className="text-white font-bold w-32">Cubic SQ FT:</label>
+                <div className="bg-black border border-green-800 rounded px-3 py-2 text-green-300 w-48 font-bold">
+                  {cubicSqFt || '0'}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'lct50' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-green-300 mb-6">LCT50 Calculator</h2>
+            
+            <div className="grid gap-4">
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Cubic SQ FT:</label>
+                <div className="bg-black border border-green-800 rounded px-3 py-2 text-green-300 w-48">
+                  {cubicSqFt || '0'}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-32">Proposed Time:</label>
+                <input
+                  type="number"
+                  value={proposedTime}
+                  onChange={(e) => setProposedTime(e.target.value)}
+                  className="bg-black border border-green-800 rounded px-3 py-2 text-white w-48"
+                  placeholder="Enter proposed time"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-green-900 p-4 rounded border border-green-800">
+                <label className="text-white font-bold w-32">Grams:</label>
+                <div className="bg-black border border-green-800 rounded px-3 py-2 text-green-300 w-48 font-bold">
+                  {grams || '0'}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 p-4 bg-gray-900 rounded border border-green-800">
+              <p className="text-sm text-gray-400">
+                <strong>Formula:</strong> (Cubic SQ FT ÷ Proposed Time) × 0.71 = Grams
+              </p>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'munitions' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-green-300 mb-6">Munitions Calculator</h2>
+            
+            {/* Top Section - Planned vs Selected Grams */}
+            <div className="grid gap-4 mb-8">
+              <div className="flex items-center justify-between bg-gray-900 p-4 rounded border border-green-800">
+                <label className="text-white font-medium w-40">Planned Grams:</label>
+                <div className="bg-black border border-green-800 rounded px-3 py-2 text-green-300 w-48">
+                  {grams || '0'}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between bg-green-900 p-4 rounded border border-green-800">
+                <label className="text-white font-bold w-40">Grams Selected:</label>
+                <div className="bg-black border border-green-800 rounded px-3 py-2 text-green-300 w-48 font-bold">
+                  {gramsSelected}
+                </div>
+              </div>
+            </div>
+
+            {/* Munitions Selection */}
+            <div className="grid gap-6">
+              <div className="bg-gray-900 p-6 rounded border border-green-800">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-white">5230B</h3>
+                    <p className="text-gray-400">23.5 Grams</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setMunitions5230B(Math.max(0, munitions5230B - 1))}
+                      className="bg-red-700 hover:bg-red-600 text-white p-2 rounded border border-green-800"
+                    >
+                      <Minus size={20} />
+                    </button>
+                    <span className="text-white font-bold text-xl w-12 text-center">
+                      {munitions5230B}
+                    </span>
+                    <button
+                      onClick={() => setMunitions5230B(munitions5230B + 1)}
+                      className="bg-green-800 hover:bg-green-700 text-white p-2 rounded border border-green-800"
+                    >
+                      <Plus size={20} />
+                    </button>
+                  </div>
+                </div>
+                <div className="text-sm text-gray-400">
+                  Total: {(munitions5230B * 23.5).toFixed(1)} grams
+                </div>
+              </div>
+
+              <div className="bg-gray-900 p-6 rounded border border-green-800">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-white">40 MM Ferret</h3>
+                    <p className="text-gray-400">7.6 Grams</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setMunitions40MM(Math.max(0, munitions40MM - 1))}
+                      className="bg-red-700 hover:bg-red-600 text-white p-2 rounded border border-green-800"
+                    >
+                      <Minus size={20} />
+                    </button>
+                    <span className="text-white font-bold text-xl w-12 text-center">
+                      {munitions40MM}
+                    </span>
+                    <button
+                      onClick={() => setMunitions40MM(munitions40MM + 1)}
+                      className="bg-green-800 hover:bg-green-700 text-white p-2 rounded border border-green-800"
+                    >
+                      <Plus size={20} />
+                    </button>
+                  </div>
+                </div>
+                <div className="text-sm text-gray-400">
+                  Total: {(munitions40MM * 7.6).toFixed(1)} grams
+                </div>
+              </div>
+            </div>
+
+            {/* Summary */}
+            <div className="mt-6 p-4 bg-gray-900 rounded border border-green-800">
+              <h4 className="text-lg font-bold text-green-300 mb-2">Selection Summary:</h4>
+              <div className="space-y-1 text-sm">
+                <p>5230B: {munitions5230B} units × 23.5g = {(munitions5230B * 23.5).toFixed(1)}g</p>
+                <p>40 MM Ferret: {munitions40MM} units × 7.6g = {(munitions40MM * 7.6).toFixed(1)}g</p>
+                <hr className="border-green-800 my-2" />
+                <p className="font-bold">Total Selected: {gramsSelected}g</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ChemicalAgentsCalculator;
